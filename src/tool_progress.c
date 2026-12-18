@@ -154,15 +154,20 @@ static unsigned int speedindex;
 static bool indexwrapped;
 static struct speedcount speedstore[SPEEDCNT];
 
-static curl_off_t progress_percent(curl_off_t now, curl_off_t total)
+static void progress_percent(char *buf, size_t buflen,
+                             curl_off_t now, curl_off_t total)
 {
-  if(now <= 0 || total <= 0)
-    return 0;
-  if(now >= total)
-    return 100;
-  return now < (CURL_OFF_T_MAX / 100) ?
-    (now * 100 / total) :
-    (now / (total / 100));
+  curl_off_t perc;
+  if(now <= 0 || total <= 0) {
+    perc = 0;
+  }
+  else if(now >= total)
+    perc = 100;
+  else
+    perc = now < (CURL_OFF_T_MAX / 100) ?
+      (now * 100 / total) :
+      (now / (total / 100));
+  curl_msnprintf(buf, buflen, "%3" CURL_FORMAT_CURL_OFF_T, perc);
 }
 
 /*
@@ -226,12 +231,10 @@ bool progress_meter(CURLM *multi, struct curltime *start, bool final)
         add_offt(&all_ultotal, per->ultotal);
     }
     if(dlknown && all_dltotal)
-      curl_msnprintf(dlpercen, sizeof(dlpercen), "%3" CURL_FORMAT_CURL_OFF_T,
-                     progress_percent(all_dlnow, all_dltotal));
+      progress_percent(dlpercen, sizeof(dlpercen), all_dlnow, all_dltotal);
 
     if(ulknown && all_ultotal)
-      curl_msnprintf(ulpercen, sizeof(ulpercen), "%3" CURL_FORMAT_CURL_OFF_T,
-                     progress_percent(all_ulnow, all_ultotal));
+      progress_percent(ulpercen, sizeof(ulpercen), all_ulnow, all_ultotal);
 
     /* get the transfer speed, the higher of the two */
 
