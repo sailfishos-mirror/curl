@@ -158,14 +158,12 @@ static void progress_percent(char *buf, size_t buflen,
                              curl_off_t now, curl_off_t total)
 {
   curl_off_t perc;
-  if(now <= 0 || total <= 0) {
+  if(now <= 0 || total <= 0)
     perc = 0;
-  }
   else if(now >= total)
     perc = 100;
   else
-    perc = now < (CURL_OFF_T_MAX / 100) ?
-      (now * 100 / total) :
+    perc = now < (CURL_OFF_T_MAX / 100) ? (now * 100 / total) :
       (now / (total / 100));
   curl_msnprintf(buf, buflen, "%3" CURL_FORMAT_CURL_OFF_T, perc);
 }
